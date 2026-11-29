@@ -60,7 +60,7 @@
     document.querySelector('[data-show="out"]').hidden = inn;
     $("who").textContent = name || "";
     stepOn("st-pro", inn);
-    if (!inn) { if (!keep) store.set("s", ""); setPro("", keep); }
+    if (!inn) { if (!keep) { store.set("s", ""); store.set("wantWait", ""); } setPro("", keep); setWaiting(false); }
   }
   function startLogin() {
     if (!INFO.discord) { say("login-msg", "Discordでのログインは準備中です", true); return; }
@@ -85,7 +85,7 @@
     $("check").disabled = true; say("pro-msg", "確かめています…");
     api({ a: "check", s: store.get("s"), code: code }).then(function (r) {
       $("check").disabled = false;
-      if (r.ok && r.pro) { store.set("ticket", r.ticket); store.set("last4", r.last4); $("code").value = ""; setPro(r.last4); return; }
+      if (r.ok && r.pro) { store.set("ticket", r.ticket); store.set("last4", r.last4); $("code").value = ""; setPro(r.last4); afterLogin(); return; }
       if (r.error === "login") setLogin("");
       say("pro-msg", r.ok ? r.message : r.message || "確かめられませんでした", true);
     });
@@ -108,6 +108,52 @@
     return api({ a: "slots" }).then(function (r) {
       SLOTS = r.ok && r.slots ? r.slots : [];
       fillSlots(keep);
+      showWait();
+    });
+  }
+
+  // ---- 空き待ち（申し込める日時が0のとき「空きが出たらDiscordでお知らせ」） ----
+  function waitUsable() { return Boolean(INFO && INFO.wait) && !SLOTS.length; }
+  function showWait() { $("wait").hidden = !waitUsable(); }
+  function setWaiting(on) {
+    $("wait-on").hidden = on; $("wait-now").hidden = !on; $("wait-off").hidden = !on;
+  }
+  function waitResult(r) {
+    $("wait-on").disabled = false; $("wait-off").disabled = false;
+    if (r.ok) {
+      setWaiting(Boolean(r.waiting));
+      say("wait-msg", r.message || "");
+      if (r.open > 0) loadSlots(true);   // もう空きがある → 日時の欄に出す
+      return;
+    }
+    if (r.error === "login") setLogin("");
+    if (r.error === "pro") { setPro(""); store.set("wantWait", "1"); }
+    if (r.error === "closed") { off("通話サポートの受付は終了しました。", true); return; }
+    say("wait-msg", r.message || "うまくいきませんでした", true);
+  }
+  function waitOn() {
+    if (!store.get("s")) { store.set("wantWait", "1"); startLogin(); return; }
+    if (!store.get("ticket")) {
+      store.set("wantWait", "1");
+      say("wait-msg", "先に「2 Pro版の確認」で、Pro版のコードを確かめてください。確かめると、そのまま登録します。", true);
+      $("code").focus();
+      return;
+    }
+    store.set("wantWait", "");
+    $("wait-on").disabled = true; say("wait-msg", "登録しています…");
+    api({ a: "wait", op: "on", s: store.get("s"), ticket: store.get("ticket") }).then(waitResult);
+  }
+  function waitOff() {
+    $("wait-off").disabled = true; say("wait-msg", "解除しています…");
+    api({ a: "wait", op: "off", s: store.get("s") }).then(waitResult);
+  }
+  /** ログイン・Pro版の確認のあと：押してからログインした人は、そのまま登録。そうでなければ、登録済みかを確かめる。 */
+  function afterLogin() {
+    if (!waitUsable() || !store.get("s")) return;
+    if (store.get("wantWait") && store.get("ticket")) { waitOn(); return; }
+    api({ a: "wait", op: "status", s: store.get("s") }).then(function (r) {
+      if (r.ok) { setWaiting(Boolean(r.waiting)); if (r.open > 0) loadSlots(true); }
+      if (store.get("wantWait") && !store.get("ticket")) say("wait-msg", "「2 Pro版の確認」でコードを確かめると、お知らせに登録します。");
     });
   }
 
@@ -217,7 +263,7 @@
       if (ret.loginError) say("login-msg", ret.loginError === "cancel" ? "ログインが取り消されました" : ret.loginError === "busy" ? "混み合っています。少したってから、もう一度お試しください" : "ログインできませんでした。もう一度お試しください", true);
       store.set("state", "");
 
-      loadSlots(false).then(function () {
+      var slotsReady = loadSlots(false).then(function () {
         loadDraft(); total();
         if (ret.unpaid) showDone("お支払いは終わっていません", "依頼は受け付けてあります（お支払い待ち）。下のボタンから、お支払いへ進めます。", ret.unpaid, true);
       });
@@ -228,6 +274,7 @@
           if (!r.ok) { setLogin(""); if (r.error === "login") say("login-msg", r.message, true); return; }
           store.set("s", s); setLogin(r.name);
           if (store.get("ticket") && store.get("last4")) setPro(store.get("last4"));
+          slotsReady.then(afterLogin);
         });
       }
     });
@@ -237,11 +284,13 @@
       api({ a: "testLogin" }).then(function (r) {
         if (!r.ok) { say("login-msg", r.message || "使えません", true); return; }
         store.set("s", r.s);
-        api({ a: "me", s: r.s }).then(function (m) { if (m.ok) setLogin(m.name); });
+        api({ a: "me", s: r.s }).then(function (m) { if (m.ok) { setLogin(m.name); afterLogin(); } });
       });
     });
     $("logout").addEventListener("click", function () { setLogin(""); say("login-msg", ""); });
     $("check").addEventListener("click", check);
+    $("wait-on").addEventListener("click", waitOn);
+    $("wait-off").addEventListener("click", waitOff);
     $("code").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
     $("presets").addEventListener("change", total);
     $("form").addEventListener("change", saveDraft);

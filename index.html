@@ -153,6 +153,11 @@
   .done[hidden], .form[hidden], [data-show][hidden] { display:none; }
   .done .big { font-family:var(--serif); color:var(--gold2); font-size:1.4rem; letter-spacing:.1em; }
   .mono { font-family:Consolas,"Courier New",monospace; letter-spacing:.04em; }
+  .wait[hidden], .wait [hidden] { display:none; }
+  .wait { margin-top:0; text-align:center; }
+  .wait-title { font-family:var(--serif); color:var(--gold2); font-size:1.15rem; letter-spacing:.08em; margin:0 0 6px; }
+  .form .wait .inline { margin-top:6px; }
+  .form .wait button[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -298,6 +303,16 @@
 
     <p id="form-off" class="closed" hidden></p>
     <form id="form" class="form" novalidate hidden>
+      <!-- 空き待ち（申し込める日時が0のときだけ出る） -->
+      <div id="wait" class="box wait" hidden>
+        <p class="wait-title">いま申し込める日時がありません</p>
+        <p class="note">空きが出たら、DiscordのDM（ダイレクトメッセージ）でお知らせします。先着順です。記録するのは、お客様のDiscordのIDだけです。</p>
+        <button type="button" class="btn" id="wait-on">空きが出たらDiscordでお知らせ</button>
+        <p class="ok" id="wait-now" hidden>お知らせに登録済みです</p>
+        <button type="button" class="btn sub inline" id="wait-off" hidden>登録済み（解除）</button>
+        <p class="msg" id="wait-msg" role="status"></p>
+      </div>
+
       <fieldset id="st-login">
         <legend><i>1</i>Discordでログイン</legend>
         <p class="note">Discordの公式のログインを使います。受け取るのは、お客様のDiscordのIDと名前だけです（取る権限：「アカウントを見る」「サーバーに参加させる」）。ログインすると、サポート用のDiscordサーバーに自動で参加します（申し込みを送ったとき）。</p>
