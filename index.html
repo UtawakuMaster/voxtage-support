@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VOXTAGE 通話サポート 申し込み</title>
-<meta name="description" content="VOXTAGE Pro版の方向けの、Discord通話（画面共有のみ）で60分いっしょに設定する有料サポートです（2026年12月20日まで）。">
+<meta name="description" content="VOXTAGE Pro版の方向けの、Discord通話（画面共有のみ）で60分いっしょに設定する有料サポートです。">
 <style>
   /* 黒地に金の線画（月・太陽・星）。フォントはPCに入っている明朝を使う（外から読み込まない） */
   :root { --bg:#0b0b0d; --card:rgba(18,17,15,.72); --gold:#c9a45c; --gold2:#e6cc8f; --goldDim:rgba(201,164,92,.38); --line:rgba(201,164,92,.28);
@@ -153,6 +153,11 @@
   .done[hidden], .form[hidden], [data-show][hidden] { display:none; }
   .done .big { font-family:var(--serif); color:var(--gold2); font-size:1.4rem; letter-spacing:.1em; }
   .mono { font-family:Consolas,"Courier New",monospace; letter-spacing:.04em; }
+  .wait[hidden], .wait [hidden] { display:none; }
+  .wait { margin-top:0; text-align:center; }
+  .wait-title { font-family:var(--serif); color:var(--gold2); font-size:1.15rem; letter-spacing:.08em; margin:0 0 6px; }
+  .form .wait .inline { margin-top:6px; }
+  .form .wait button[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -186,7 +191,7 @@
       </g>
     </svg>
     <p class="eyebrow">VOXTAGE · CALL SUPPORT</p>
-    <h1>通話サポート<small><span data-v="deadline-short">12月20日</span>まで</small></h1>
+    <h1>通話サポート<small data-dl hidden><span data-v="deadline-short"></span>まで</small></h1>
   </header>
   <div class="ja-only" role="note" lang="ja">
     <b>日本語のみ対応</b>
@@ -214,7 +219,7 @@
     <p><strong>ご注意（先にお読みください）</strong></p>
     <ul>
       <li><strong>VOXTAGE Pro版をお使いの方のみ</strong>お申し込みいただけます。</li>
-      <li>受付は<strong><span data-v="deadline">2026年12月20日</span>まで</strong>の限定です。</li>
+      <li data-dl hidden>受付は<strong><span data-v="deadline"></span>まで</strong>の限定です。</li>
       <li>通話は<strong>画面共有のみ</strong>です。お客様のPCを<strong>遠隔操作することはありません</strong>。</li>
       <li>通話の<strong>録画・録音・保存はしません</strong>。</li>
     </ul>
@@ -223,7 +228,7 @@
   <section class="price" aria-label="料金">
     <h2>料金（税込）</h2>
     <div class="now" data-v="call-price">¥1,800</div>
-    <div class="until">通話<span data-v="minutes">60</span>分・1回（<span data-v="deadline">2026年12月20日</span>までの受付）</div>
+    <div class="until">通話<span data-v="minutes">60</span>分・1回<span data-dl hidden>（<span data-v="deadline"></span>までの受付）</span></div>
     <div class="opt">
       <div>オプション：<strong>専用プリセット作成</strong>　1つ <b data-v="preset-price">¥500</b>（いまだけ価格）</div>
       <div class="until">お客様の声と環境に合わせて、しっかり作ります。1回の申し込みで<span data-v="preset-max">3</span>つまで。通話のあと<span data-v="days">3</span>日以内にDiscordでお渡しします。</div>
@@ -298,6 +303,16 @@
 
     <p id="form-off" class="closed" hidden></p>
     <form id="form" class="form" novalidate hidden>
+      <!-- 空き待ち（申し込める日時が0のときだけ出る） -->
+      <div id="wait" class="box wait" hidden>
+        <p class="wait-title">いま申し込める日時がありません</p>
+        <p class="note">空きが出たら、DiscordのDM（ダイレクトメッセージ）でお知らせします。先着順です。記録するのは、お客様のDiscordのIDだけです。</p>
+        <button type="button" class="btn" id="wait-on">空きが出たらDiscordでお知らせ</button>
+        <p class="ok" id="wait-now" hidden>お知らせに登録済みです</p>
+        <button type="button" class="btn sub inline" id="wait-off" hidden>登録済み（解除）</button>
+        <p class="msg" id="wait-msg" role="status"></p>
+      </div>
+
       <fieldset id="st-login">
         <legend><i>1</i>Discordでログイン</legend>
         <p class="note">Discordの公式のログインを使います。受け取るのは、お客様のDiscordのIDと名前だけです（取る権限：「アカウントを見る」「サーバーに参加させる」）。ログインすると、サポート用のDiscordサーバーに自動で参加します（申し込みを送ったとき）。</p>
@@ -371,7 +386,7 @@
       <tr><th>商品代金以外の必要料金</th><td>ありません。（インターネット接続・Discordの利用にかかる通信料はお客様のご負担です。）</td></tr>
       <tr><th>支払い方法</th><td>Stripeの決済ページでのお支払い（クレジットカードなど、決済ページに表示される方法）</td></tr>
       <tr><th>支払い時期</th><td>お申し込み時（決済ページでの支払い完了時）</td></tr>
-      <tr><th>申込みの期間</th><td><span data-v="deadline">2026年12月20日</span>まで</td></tr>
+      <tr><th>申込みの期間</th><td><span data-dl hidden><span data-v="deadline"></span>まで</span><span data-nodl>期限はありません（申し込める日時があるあいだ、お受けします）</span></td></tr>
       <tr><th>サービスの提供時期</th><td>通話：お申し込みのときに選んだ希望の日時から、こちらで確定してDiscordでお知らせする日時（15:00〜23:00の間）。専用プリセット（頼んだ方）：通話のあと<span data-v="days">3</span>日以内にDiscordでお渡し</td></tr>
       <tr><th>キャンセル・返金</th><td>上の「キャンセルと返金」のとおりです。予約日時の3日前までは、日程変更（1回無料）またはキャンセル（全額返金）ができます。3日前より後のキャンセルと、連絡なしの欠席は返金できません。専用プリセットが作れなかったときは、その分（1つ ¥500）を返金します。</td></tr>
       <tr><th>申込みの対象</th><td>VOXTAGE Pro版をお使いの方のみ</td></tr>
@@ -400,6 +415,10 @@
   var els = document.querySelectorAll("[data-v]");
   for (var i = 0; i < els.length; i++) { var t = put[els[i].getAttribute("data-v")]; if (t) els[i].textContent = t; }
   document.getElementById("price-table").textContent = P.priceText(C);
+  // 受付期限：config.js に日付があるときだけ「○月○日まで」を出す（空なら期限なし。2026-11-29 に 12/20 の期限をなくした）
+  var dl = document.querySelectorAll("[data-dl]"), nodl = document.querySelectorAll("[data-nodl]");
+  for (var j = 0; j < dl.length; j++) dl[j].hidden = !v.deadline;
+  for (var k = 0; k < nodl.length; k++) nodl[k].hidden = Boolean(v.deadline);
 
   // 連絡先メール：空なら「準備中」のまま（表の行は隠さない）
   var email = String(C.CONTACT_EMAIL || "").trim();
