@@ -130,7 +130,7 @@
 <script>
   // ★ ストアに載ったら、ここにストアのページの URL を入れるだけでよい（例："https://chromewebstore.google.com/detail/xxxxxxxx"）。
   //   空のあいだは「近日公開」と出す。
-  const STORE_URL = "";
+  const STORE_URL = "https://chromewebstore.google.com/detail/pbjinkcgjajmgdikejkadbfmfclaomaj";
   if (/^https:\/\/chromewebstore\.google\.com\/detail\/[^\s"<>]+$/.test(STORE_URL)) {
     for (const a of document.querySelectorAll(".js-store")) { a.href = STORE_URL; a.hidden = false; }
     for (const p of document.querySelectorAll(".js-soon")) p.hidden = true;
