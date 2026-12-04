@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- AI 学習・解析の拒否（検索の表示は止めない） -->
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
 <title>VOXTAGE CUE の入れ方</title>
 <meta name="description" content="YouTube のカラオケのキーとテンポを変え、VOXTAGE のセトリから操作できる Chrome の拡張機能「VOXTAGE CUE」の入れ方とつなぎ方。">
 <style>
@@ -27,6 +30,8 @@
   .note { color:var(--sub); font-size:14px; }
   .lang { text-align:right; font-size:14px; margin:0; }
   [hidden] { display:none !important; }
+  .ai-note { margin:24px 0 0; text-align:center; font-size:11px; line-height:1.7; opacity:.6; }
+  html:lang(ja) .ai-note [lang=en], html:not(:lang(ja)) .ai-note [lang=ja] { display:none; }
 </style>
 </head>
 <body>
@@ -126,6 +131,7 @@
 </section>
 <p class="note"><a href="../">VOXTAGE support home</a></p>
 </div>
+<p class="ai-note"><span lang="ja">© Studio 九十九　<span style="display:inline-block">当サイトの内容を AI の学習・解析に使うことはご遠慮ください。</span></span><span lang="en">© Studio 九十九. Please do not use the content of this site for AI training or analysis.</span></p>
 </main>
 <script>
   // ★ ストアに載ったら、ここにストアのページの URL を入れるだけでよい（例："https://chromewebstore.google.com/detail/xxxxxxxx"）。
